@@ -10,7 +10,7 @@ back into the mix. See `SPEC.md` for the full design and `docs/UI-LAYOUT.md` for
 
 ![The Loop page: a recording with four playheads, each with its own loop](docs/images/loop.png)
 
-*The Loop page, drawn on a computer from the plugin's own screen files and a real recording's state.
+*The Loop page, drawn on a computer from the plugin's own screen files, with a short test recording loaded.
 More: [Record](docs/images/record.png), [Mix](docs/images/mix.png).*
 
 ## This is a plugin project, not a standalone program
