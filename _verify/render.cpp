@@ -13,6 +13,7 @@
 
 #include "mpc_vst2_abi.h"
 
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -42,6 +43,7 @@ static bool        g_playing = true;
 // Bar-sync test: the frame position at which the plugin turned Record off by itself
 // (it calls audioMasterAutomate(index 1) when a take ends).
 static double g_recordOffAt = -1.0;
+static std::atomic<int> g_automate[256];   // how often the plugin reported each parameter
 static double g_blockPos = 0.0;      // position of the block being processed
 
 static VstIntPtr hostCb(AEffect*, VstInt32 opcode, VstInt32 index, VstIntPtr, void*, float opt)
@@ -49,6 +51,7 @@ static VstIntPtr hostCb(AEffect*, VstInt32 opcode, VstInt32 index, VstIntPtr, vo
     switch (opcode)
     {
         case audioMasterAutomate:
+            if (index >= 0 && index < 256) g_automate[index].fetch_add(1);
             if (index == 1 && opt < 0.5f && g_recordOffAt < 0.0) g_recordOffAt = g_blockPos;
             return 0;
         case audioMasterVersion:       return 2400;
@@ -340,6 +343,14 @@ int main(int argc, char** argv)
         check("preset: program 1 is \"Octave Stack\"", std::string(name) == "Octave Stack");
         check("preset: it sets Speed 2 = 0.50x and unmutes stream 2",
               std::string(sp2) == "0.50x  - 1 octave" && std::string(m2) == "Active");
+        // The MPC only redraws controls the plugin reports, so a preset must report them all.
+        for (auto& a : g_automate) a.store(0);
+        disp(effSetProgram, 0, 1);
+        for (int b = 0; b < 30; ++b) { runBlock(false, nullptr, nullptr); std::this_thread::sleep_for(std::chrono::milliseconds(10)); }
+        bool all = g_automate[0] > 0 && g_automate[170] > 0;
+        for (int i = 5; i < 37; ++i) all = all && g_automate[i] > 0;
+        check("preset: every control is reported to the MPC", all);
+        check("preset: Record / Resample / Save are not", g_automate[1] == 0 && g_automate[2] == 0 && g_automate[4] == 0);
         disp(effSetProgram, 0, 0);
         e->setParameter(e, 5, nx(2.0));
     }

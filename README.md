@@ -10,8 +10,8 @@ back into the mix. See `SPEC.md` for the full design and `docs/UI-LAYOUT.md` for
 
 ![The Loop page: a recording with four playheads, each with its own loop](docs/images/loop.png)
 
-*The Loop page, drawn on a computer from the plugin's own screen files, with a short test recording loaded.
-More: [Record](docs/images/record.png), [Mix](docs/images/mix.png).*
+*The Loop page on an MPC Live III. More, drawn on a computer from the plugin's own screen files:
+[Record](docs/images/record.png), [Mix](docs/images/mix.png).*
 
 ## This is a plugin project, not a standalone program
 
@@ -67,16 +67,17 @@ DAW's loop markers, so you can tell the start from the end when a loop wraps.
 
 ## Status
 
-**Version 1.0.0**, the first release.
+**Version 1.0.1.** Fixes presets: 1.0.0 loaded a preset's settings but left the old ones on
+the screen.
 
-**Used and checked on a real MPC Live III (MPC OS 3.10.1.12), November 2026**, on the same
-code as this release: recording and resampling, the four playheads, speed snapping,
-Forward / Reverse / Ping-pong, wrapping loops, tone, transport-follow, Save, and the three
-screens with the waveform and its lit playheads.
+**Tested on a real MPC Live III (MPC OS 3.11.0.12), December 2026, with the 1.0.1 release zip:**
+installing, recording a take, playback, presets, the Loop and Mix screens, and reloading a saved
+project with its recording.
+
+**Checked on the same MPC in November 2026 (MPC OS 3.10.1.12), before release:** Resample, speed
+snapping, wrapping loops, tone, transport-follow and Save.
 
 **Tested offline only** (host simulator and the `_verify/` driver), so please report anything odd:
-- Saving the recording with an MPC project and loading it back.
-- The built-in presets.
 - Keeping a take that is still recording when the MPC's transport stops.
 
 **Not tested on hardware:** Gen-1 (32-bit) MPCs and the Force. The 32-bit build is included and
@@ -113,7 +114,7 @@ Requires MPC OS 3.10.1 or later.
 
 1. On the MPC, open Preferences, then Enhancements (Beta), and turn on both Enable Enhancements
    and External Plugin Support.
-2. Download `Hildegard-1.0.0-mpc-sdk.zip` from Releases and unzip it.
+2. Download `Hildegard-1.0.1-mpc-sdk.zip` from Releases and unzip it.
 3. Copy the folder `Building on Fire - VST - Hildegard` into a folder named `VST2 Plugins` at the
    root of one of the MPC's drives. (If you built it yourself, the folder is in `build/`.)
 4. Restart the MPC, then add Hildegard as an insert effect on a track.

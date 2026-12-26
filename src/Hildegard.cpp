@@ -648,6 +648,7 @@ public:
         float gD, gW; equalPowerMix(get(kDryWet) * 0.01f, gD, gW);
         dryS_.snap(gD); wetS_.snap(gW);
         for (int s = 0; s < kNumStreams; ++s) snapStreamGains(s);
+        hostSync_.fetch_add(1, std::memory_order_release);   // see syncHost()
     }
 
     void process(mpc::ProcessContext& ctx) override
@@ -1134,8 +1135,23 @@ private:
         }
     }
 
+    // A preset (or project) load changes the controls inside the plugin, but the MPC does not
+    // read them back by itself: the screen kept the old speeds, modes and mutes (seen on a
+    // Live III, MPC OS 3.11, 2026-12-26). Both loads run reset(), which asks for this. Record,
+    // Resample and Save are left out: they are actions, not settings.
+    void syncHost()
+    {
+        const unsigned req = hostSync_.load(std::memory_order_acquire);
+        if (req == lastHostSync_) return;
+        lastHostSync_ = req;
+        notifyHostParameterChanged(kDryWet);
+        for (int i = kNumGlobal; i < kNumUser; ++i) notifyHostParameterChanged(i);
+        notifyHostParameterChanged(kSpeedScale);
+    }
+
     void updateDisplay(std::chrono::steady_clock::time_point now)
     {
+        syncHost();
         publishSpans();
 
         // Head positions as the waveform bar each head is on (2026-11-16: the playhead lights
@@ -1408,7 +1424,7 @@ private:
         info.name         = "Hildegard";
         info.vendor       = "Building on Fire";
         info.uniqueId     = MPC_FOURCC('B', 'f', 'H', 'g');   // == plugin.json "uid"
-        info.version      = 1000;                             // 1.0.0
+        info.version      = 1001;                             // 1.0.1
         info.isInstrument = false;
         info.numInputs    = 2;
         info.numOutputs   = 2;
@@ -1469,6 +1485,8 @@ private:
     float    lastPos_[kNumStreams] = { 0.0f, 0.0f, 0.0f, 0.0f };
     float    lastStatus_ = (float)stPressRecord;
     int      lastScale_ = kScaleOctaves;
+    std::atomic<unsigned> hostSync_{0};    // bumped by reset(); the UI worker answers with syncHost()
+    unsigned lastHostSync_ = 0;
     float    lastSpdBar_[kNumStreams] = { -1.0f, -1.0f, -1.0f, -1.0f };
     float    lastSpan_[kNumStreams][kPerSpan] = { { -1, -1, -1, -1, -1 }, { -1, -1, -1, -1, -1 },
                                                   { -1, -1, -1, -1, -1 }, { -1, -1, -1, -1, -1 } };   // -1: publish on the first tick   // -1: publish on the first tick
