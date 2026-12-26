@@ -8,6 +8,11 @@ each with its own speed, direction, loop region, tone, pan and volume. Think of 
 controllable multitap delay and resampler: catch a phrase, bend it four ways, fold it
 back into the mix. See `SPEC.md` for the full design and `docs/UI-LAYOUT.md` for the screen.
 
+![The Loop page: a recording with four playheads, each with its own loop](docs/images/loop.png)
+
+*The Loop page, drawn on a computer from the plugin's own screen files and a real recording's state.
+More: [Record](docs/images/record.png), [Mix](docs/images/mix.png).*
+
 ## This is a plugin project, not a standalone program
 
 Hildegard is built with Akai's official **MPC Plugin SDK**
@@ -19,8 +24,9 @@ Hildegard's own source — no SDK code. To build it from source:
    and `repos/hildegard`), so the two never mix.
 3. From the SDK root: `python tools/build.py ../hildegard`.
 
-**Most people don't need to build it** — grab the packaged `.zip` from this repo's
-Releases and copy the folder onto your MPC (see *Install on an MPC* below).
+**Most people don't need to build it** — grab the `.zip` from this repo's
+[Releases](https://github.com/buildingonfire/hildegard/releases) and copy the folder onto your
+MPC (see *Install on an MPC* below).
 
 ## Using it
 
@@ -59,30 +65,23 @@ DAW's loop markers, so you can tell the start from the end when a loop wraps.
 - **Presets**: Init, Octave Stack, Reverse Swell, Half-Time, Stutter Grid, Ping-Pong Tape,
   Tape Chorus. Presets change the knobs only; they never touch the recording.
 
-## Status (honest)
+## Status
 
-Early development (v0.1.0, pre-release).
+**Version 1.0.0**, the first release.
 
-**Heard and checked on a real MPC Live III:** the engine (recording, four streams, speed
-and reverse, loop with its crossfade, ping-pong, tone, pan, volume, mute, dry/wet, soft
-clip), transport-follow, Save to `Hildegard Loops/`, and that plugin-written display
-values redraw when the plugin notifies the MPC.
+**Used and checked on a real MPC Live III (MPC OS 3.10.1.12), November 2026**, on the same
+code as this release: recording and resampling, the four playheads, speed snapping,
+Forward / Reverse / Ping-pong, wrapping loops, tone, transport-follow, Save, and the three
+screens with the waveform and its lit playheads.
 
-**Built and tested offline only, not yet on the device** (host simulator, `tools/validate.py`
-and the `_verify/` driver):
-- The hand-written skin (`skins/`): the three pages, waveform, loop spans, playhead
-  markers, status text, mute dimming, Q-Link maps.
-- The sample-accurate take swap with a ~20 ms per-stream crossfade from the old recording
-  to the new one (no click).
-- The speed-knob curve and snapping.
-- Saving the recording with the project, and the built-in presets.
-- If the MPC resets the plugin when its transport stops, a take in progress is now kept
-  (as if Record had been tapped off) instead of being thrown away.
+**Tested offline only** (host simulator and the `_verify/` driver), so please report anything odd:
+- Saving the recording with an MPC project and loading it back.
+- The built-in presets.
+- Keeping a take that is still recording when the MPC's transport stops.
 
-**Not done yet:** final colour pass.
-
-**Release mode (after v1.0 is locked):** CPU benchmark on Gen-1 (32-bit) MPCs, release
-packaging, submission to the plugin collection.
+**Not tested on hardware:** Gen-1 (32-bit) MPCs and the Force. The 32-bit build is included and
+passes the SDK's checks, but nobody has run it or measured its CPU use yet. Reports are very
+welcome in [Issues](https://github.com/buildingonfire/hildegard/issues).
 
 **Future version, if any:**
 - A crossfade-length control. (Drawing the loop ends as long as the crossfade was tried on
@@ -110,9 +109,15 @@ prints PASS/FAIL per check; it is not part of the plugin.
 
 ## Install on an MPC
 
-Requires MPC OS 3.10.1+, with Preferences → Enhancements (Beta) → Enable Enhancements and
-External Plugin Support both on. Copy `build/Building on Fire - VST - Hildegard/` into a
-`VST2 Plugins` folder on a drive, or install over the network with `tools/mpc_remote.py`.
+Requires MPC OS 3.10.1 or later.
+
+1. On the MPC, open Preferences, then Enhancements (Beta), and turn on both Enable Enhancements
+   and External Plugin Support.
+2. Download `Hildegard-1.0.0-mpc-sdk.zip` from Releases and unzip it.
+3. Copy the folder `Building on Fire - VST - Hildegard` into a folder named `VST2 Plugins` at the
+   root of one of the MPC's drives. (If you built it yourself, the folder is in `build/`.)
+4. Restart the MPC, then add Hildegard as an insert effect on a track.
+
 Third-party plugins run unsandboxed: a plugin crash takes the whole MPC down.
 
 ## Project layout
@@ -123,3 +128,9 @@ Third-party plugins run unsandboxed: a plugin crash takes the whole MPC down.
   replaces anything `ui.json` would generate.
 - `docs/UI-LAYOUT.md` — the locked screen layout.
 - `build/`, `dist/` — build output and zips (gitignored).
+
+## Licence
+
+MIT, see `LICENSE`. The binaries include the framework from Akai's MPC Plugin SDK, also MIT
+(copyright inMusic Brands, Inc.); its notice is in `LICENSE.txt` inside the release zip. Hildegard is an independent project,
+not affiliated with or endorsed by Akai Professional or inMusic.

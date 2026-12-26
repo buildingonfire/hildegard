@@ -1,6 +1,7 @@
 # Hildegard — device test checklist (Live III)
 
-Everything below has been built and tested offline. None of it has run on the MPC yet.
+A full pass of this list has not been recorded yet. Much of it was used and checked on a
+Live III during November 2026 (see Status in the README).
 Go in order: the early items decide whether the later ones are reachable at all.
 
 Install: `python tools/build.py ../hildegard` (from the SDK root), then the `mpc-plugin-deploy` skill

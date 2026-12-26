@@ -1408,7 +1408,7 @@ private:
         info.name         = "Hildegard";
         info.vendor       = "Building on Fire";
         info.uniqueId     = MPC_FOURCC('B', 'f', 'H', 'g');   // == plugin.json "uid"
-        info.version      = 100;                              // 0.1.0
+        info.version      = 1000;                             // 1.0.0
         info.isInstrument = false;
         info.numInputs    = 2;
         info.numOutputs   = 2;
